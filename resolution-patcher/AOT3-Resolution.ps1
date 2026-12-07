@@ -54,31 +54,39 @@ function Find-Aot3Executable {
 }
 
 if ($Mode -eq 'Menu') {
+    $menuPresets = [ordered]@{
+        '2560x1600' = '16:10'
+        '5120x1440' = '32:9'
+        '5120x2160' = '5K2K ultrawide'
+        '5120x2880' = '16:9'
+    }
+    $menuResolutions = if ($Resolution) { $Resolution } else { $menuPresets.Keys }
+    $menuActions = @(
+        @{ Label = 'Check compatibility'; Arguments = @{ Mode = 'Check' } }
+        foreach ($presetKey in $menuResolutions) {
+            @{
+                Label = "Apply $presetKey ($($menuPresets[$presetKey]))"
+                Arguments = @{ Mode = 'Apply'; Resolution = $presetKey }
+            }
+        }
+        @{ Label = 'Restore original'; Arguments = @{ Mode = 'Restore' } }
+        @{ Label = 'Exit'; Arguments = @{} }
+    )
     Write-Host 'A.O.T. 3 Resolution Patcher'
     Write-Host 'Windows Steam build 26917873'
     Write-Host ''
-    Write-Host '1. Check compatibility'
-    Write-Host '2. Apply 2560x1600 (16:10)'
-    Write-Host '3. Apply 5120x1440 (32:9)'
-    Write-Host '4. Apply 5120x2160 (5K2K ultrawide)'
-    Write-Host '5. Apply 5120x2880 (16:9)'
-    Write-Host '6. Restore original'
-    Write-Host '7. Exit'
-    $choice = Read-Host 'Choose 1-7'
-    $selection = switch ($choice) {
-        '1' { @{ Mode = 'Check' } }
-        '2' { @{ Mode = 'Apply'; Resolution = '2560x1600' } }
-        '3' { @{ Mode = 'Apply'; Resolution = '5120x1440' } }
-        '4' { @{ Mode = 'Apply'; Resolution = '5120x2160' } }
-        '5' { @{ Mode = 'Apply'; Resolution = '5120x2880' } }
-        '6' { @{ Mode = 'Restore' } }
-        '7' { return }
-        default {
-            Write-Host 'Unrecognized choice.'
-            $null = Read-Host 'Press Enter to close'
-            return
-        }
+    for ($index = 0; $index -lt $menuActions.Count; $index++) {
+        Write-Host "$($index + 1). $($menuActions[$index].Label)"
     }
+    $choice = Read-Host "Choose 1-$($menuActions.Count)"
+    $choiceNumber = 0
+    if (-not [int]::TryParse($choice, [ref]$choiceNumber) -or $choiceNumber -lt 1 -or $choiceNumber -gt $menuActions.Count) {
+        Write-Host 'Unrecognized choice.'
+        $null = Read-Host 'Press Enter to close'
+        return
+    }
+    $selection = $menuActions[$choiceNumber - 1].Arguments
+    if ($selection.Count -eq 0) { return }
     try {
         if (-not $GameExe) {
             $GameExe = Find-Aot3Executable
