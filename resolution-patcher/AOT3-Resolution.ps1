@@ -18,7 +18,7 @@ param(
     [ValidateSet('Menu', 'Check', 'Apply', 'Restore')]
     [string]$Mode = 'Menu',
 
-    [ValidateSet('2560x1600', '5120x1440', '5120x2160', '5120x2880')]
+    [ValidateSet('2560x1600', '5120x1440', '5120x2160', '5120x2880', '5760x1080', '7680x1440', '7680x2160')]
     [string]$Resolution,
 
     [string]$GameExe
@@ -59,6 +59,9 @@ if ($Mode -eq 'Menu') {
         '5120x1440' = '32:9'
         '5120x2160' = '5K2K ultrawide'
         '5120x2880' = '16:9'
+        '5760x1080' = '48:9 (triple monitor)'
+        '7680x1440' = '48:9 (triple monitor)'
+        '7680x2160' = '32:9'
     }
     $menuResolutions = if ($Resolution) { $Resolution } else { $menuPresets.Keys }
     $menuActions = @(
@@ -142,6 +145,9 @@ function Invoke-Aot3Patch {
         '5120x1440' = @{ Width = 5120; Height = 1440; Hash = '07b1749ef6afa43286278a52f503e771a69f521158b9406fb456f20721be842e' }
         '5120x2160' = @{ Width = 5120; Height = 2160; Hash = 'bb5878cdeb239dd1803ec1ba01f300e09a4eee501bd9dd3d10bcb71c5477c252' }
         '5120x2880' = @{ Width = 5120; Height = 2880; Hash = '5e8a0369e8c1003cb7c390e819cc65cffaa9ef766d6db377bfef7ad933a67a36' }
+        '5760x1080' = @{ Width = 5760; Height = 1080; Hash = '19a49ece534a8dfb278a882d8ac104ad7f23a73ee6a3cfbf1aac0f63e72972e1' }
+        '7680x1440' = @{ Width = 7680; Height = 1440; Hash = '87af16b1e1344549e4d815c544ded79253cc1e77965cd22d8a33c6a512553bdd' }
+        '7680x2160' = @{ Width = 7680; Height = 2160; Hash = '66003af6a958cd9d9bcc55d840093258e222d9e5e176afafe18d57f71eaffe77' }
     }
     $originalHash = $presets[$stockResolution].Hash
     $presetOffsets = 0x3639294, 0x3651df4
